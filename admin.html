@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>Admin — HackLab Wallpapers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+    <link rel="stylesheet" href="/src/styles/admin.css" />
+  </head>
+  <body class="admin-page">
+    <header class="admin-nav">
+      <a href="/" class="nav-brand">
+        <span class="nav-brand-main">HackLab</span>
+        <span class="nav-brand-sub">Admin</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <a href="/" class="nav-link">View Site</a>
+        <button type="button" id="signOutBtn" class="btn-xs" hidden>Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Login View -->
+    <section id="loginView" class="admin-login-wrap">
+      <form id="loginForm" class="admin-card">
+        <p class="section-eyebrow">Private Access</p>
+        <h1>Admin Sign In</h1>
+        <p>Public signups are disabled. Sign in with your authorized HackLab account.</p>
+
+        <div id="loginError" class="admin-error" hidden></div>
+
+        <div class="field">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" autocomplete="email" placeholder="career.tanmaytuli@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn-gold">Sign In</button>
+      </form>
+    </section>
+
+    <!-- Dashboard View -->
+    <main id="dashboardView" class="admin-main" hidden>
+      <div id="adminError" class="admin-error" hidden></div>
+
+      <!-- Stats -->
+      <section class="stats-grid" aria-label="Statistics">
+        <div class="stat-panel">
+          <div class="stat-label">Total Wallpapers</div>
+          <div id="statTotal" class="stat-value">0</div>
+        </div>
+        <div class="stat-panel">
+          <div class="stat-label">Total Downloads</div>
+          <div id="statDownloads" class="stat-value">0</div>
+        </div>
+        <div class="stat-panel">
+          <div class="stat-label">Top 5</div>
+          <ol id="statTop5" class="top-list">
+            <li><span>No downloads yet</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Drag-and-drop Multi-Upload -->
+      <section class="panel" aria-label="Upload wallpapers">
+        <div class="panel-head">
+          <h2 class="panel-title">Upload Wallpapers</h2>
+          <span class="stat-label">Auto WebP thumb · Auto resolution</span>
+        </div>
+
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop images or click to browse">
+          <strong>Drop PNG, JPG, or WebP files here</strong>
+          <p>or click to select multiple wallpapers (max 25 MB each)</p>
+          <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden />
+        </div>
+
+        <div class="upload-defaults">
+          <div class="field" style="margin:0;">
+            <label for="upCategory">Category</label>
+            <select id="upCategory">
+              <option value="HackLab">HackLab</option>
+              <option value="Money">Money</option>
+              <option value="Luxury">Luxury</option>
+              <option value="Code">Code</option>
+              <option value="Minimal">Minimal</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="upDevice">Device</label>
+            <select id="upDevice">
+              <option value="desktop">Desktop</option>
+              <option value="phone">Phone</option>
+            </select>
+          </div>
+          <label class="checkbox-row" style="margin:0;align-self:end;height:44px;">
+            <input id="upFeatured" type="checkbox" />
+            <span>Featured</span>
+          </label>
+          <label class="checkbox-row" style="margin:0;align-self:end;height:44px;">
+            <input id="upPublished" type="checkbox" checked />
+            <span>Publish now</span>
+          </label>
+        </div>
+
+        <div id="uploadQueue" class="queue-list"></div>
+      </section>
+
+      <!-- Manage Existing Wallpapers -->
+      <section class="panel" aria-label="Manage wallpapers">
+        <div class="panel-head">
+          <h2 class="panel-title">Library</h2>
+          <button type="button" id="refreshBtn" class="btn-xs">Refresh</button>
+        </div>
+        <div id="libraryWrap" class="table-wrap"></div>
+      </section>
+    </main>
+
+    <!-- Edit Modal -->
+    <div id="editDialog" class="edit-dialog" role="dialog" aria-modal="true" hidden>
+      <form id="editForm" class="admin-card">
+        <h2 class="panel-title" style="margin-bottom:1.25rem;">Edit Wallpaper</h2>
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="editTitle">Title</label>
+          <input id="editTitle" type="text" maxlength="120" required />
+        </div>
+        <div class="field">
+          <label for="editCategory">Category</label>
+          <select id="editCategory">
+            <option value="HackLab">HackLab</option>
+            <option value="Money">Money</option>
+            <option value="Luxury">Luxury</option>
+            <option value="Code">Code</option>
+            <option value="Minimal">Minimal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editDevice">Device</label>
+          <select id="editDevice">
+            <option value="desktop">Desktop</option>
+            <option value="phone">Phone</option>
+          </select>
+        </div>
+        <label class="checkbox-row">
+          <input id="editFeatured" type="checkbox" />
+          <span>Featured in Hero</span>
+        </label>
+        <div style="display:flex;gap:0.65rem;">
+          <button type="button" id="editCancelBtn" class="btn-outline">Cancel</button>
+          <button type="submit" class="btn-gold">Save</button>
+        </div>
+      </form>
+    </div>
+
+    <script type="module" src="/src/js/admin.js"></script>
+  </body>
+</html>

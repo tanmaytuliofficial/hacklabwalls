@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0B0B10" />
+    <title>HackLab Wallpapers — your screen is boring. fix it.</title>
+    <meta
+      name="description"
+      content="Loud, crisp wallpapers for desktop and phone. HackLab, Money, Code, Minimal — grab 'em free."
+    />
+    <!-- Clash Display + Satoshi from Fontshare -->
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <!-- Snappy once-per-visit intro (<1.2s) -->
+    <div id="intro" class="intro-overlay is-hidden" aria-hidden="true">
+      <div class="intro-wordmark">hacklab.</div>
+      <div class="intro-rule"></div>
+      <div class="intro-sub">wallpapers drop</div>
+    </div>
+
+    <main>
+      <!-- NEW HERO: No navbar clutter — pure loud above-the-fold drop -->
+      <section class="hero" aria-label="Hero drop">
+        <!-- Draggable Playful Stickers on outer edges -->
+        <div class="sticker sticker--one" data-draggable>4K • FREE</div>
+        <div class="sticker sticker--two" data-draggable>NO BORING WALLS</div>
+        <div class="sticker sticker--three" data-draggable>FRESH DROP</div>
+
+        <div class="hero-top">
+          <div class="hero-drop-pill">
+            <span>Fresh Drop</span>
+            <span>•</span>
+            <span>Desktop &amp; Phone</span>
+          </div>
+
+          <h1 class="hero-title">
+            your screen is boring.<br />
+            <span class="hero-title-accent">fix it.</span>
+          </h1>
+
+          <p class="hero-sub">
+            Zero watermarks. Zero fluff. Just loud, razor-sharp wallpapers built by HackLab so your lock screen finally hits.
+          </p>
+
+          <a href="#gallery" class="btn-steal">
+            steal these →
+          </a>
+        </div>
+
+        <!-- Two Rows of REAL Wallpapers Scrolling in Opposite Directions (slightly tilted, zero collision with text) -->
+        <div class="hero-marquee-wrap" aria-label="Wallpaper showcase">
+          <div class="marquee-row">
+            <div class="marquee-track marquee-track--left" id="heroRowTop">
+              <button type="button" class="marquee-card"><img src="/samples/hacklab-desktop.svg" alt="HackLab wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/luxury-desktop.svg" alt="Luxury wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/code-desktop.svg" alt="Code wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/money-phone.svg" alt="Money wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/minimal-phone.svg" alt="Minimal wallpaper" /></button>
+              <!-- Duplicate set for seamless infinite loop -->
+              <button type="button" class="marquee-card"><img src="/samples/hacklab-desktop.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/luxury-desktop.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/code-desktop.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/money-phone.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/minimal-phone.svg" alt="" /></button>
+            </div>
+          </div>
+
+          <div class="marquee-row">
+            <div class="marquee-track marquee-track--right" id="heroRowBottom">
+              <button type="button" class="marquee-card"><img src="/samples/code-desktop.svg" alt="Code wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/money-phone.svg" alt="Money wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/minimal-phone.svg" alt="Minimal wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/hacklab-desktop.svg" alt="HackLab wallpaper" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/luxury-desktop.svg" alt="Luxury wallpaper" /></button>
+              <!-- Duplicate set for seamless infinite loop -->
+              <button type="button" class="marquee-card"><img src="/samples/code-desktop.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/money-phone.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/minimal-phone.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/hacklab-desktop.svg" alt="" /></button>
+              <button type="button" class="marquee-card"><img src="/samples/luxury-desktop.svg" alt="" /></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collections (kept working — will get full bento streetwear redesign after your OK on Hero) -->
+      <section id="collections" class="collections-section" aria-label="Collections">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">Pick a vibe</p>
+            <h2 class="section-title">Collections</h2>
+          </div>
+        </div>
+        <div id="collectionsTrack" class="collections-track"></div>
+      </section>
+
+      <!-- Gallery (kept working — will get full bento + hover pop + confetti after your OK on Hero) -->
+      <section id="gallery" class="gallery-section" aria-label="Wallpaper gallery">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">The drop</p>
+            <h2 class="section-title">All Wallpapers</h2>
+          </div>
+        </div>
+
+        <div id="sampleNotice" class="sample-notice" hidden>
+          Showing sample wallpapers until Supabase is configured and real wallpapers are uploaded in /admin.
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-group" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+
+          <div class="toolbar-right">
+            <div class="filter-group" id="deviceFilters" role="group" aria-label="Filter by device">
+              <button type="button" class="pill is-active" data-device="all">All</button>
+              <button type="button" class="pill" data-device="desktop">Desktop</button>
+              <button type="button" class="pill" data-device="phone">Phone</button>
+            </div>
+            <label for="sortSelect" class="sr-only">Sort wallpapers</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="new">New</option>
+              <option value="popular">Popular</option>
+            </select>
+            <label for="searchInput" class="sr-only">Search wallpapers</label>
+            <input id="searchInput" class="search-input" type="search" placeholder="Search title..." />
+          </div>
+        </div>
+
+        <div id="galleryOutput"></div>
+      </section>
+    </main>
+
+    <!-- Peeking HackLab Cloud Mascot -->
+    <div class="hero-mascot" title="HackLab Buddy!" aria-hidden="true">
+      <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M32 32C32 20 43 12 56 14C62 8 74 8 80 15C92 15 100 24 98 35C105 40 105 51 98 58C96 66 88 71 78 71H42C32 71 24 65 24 56C17 49 18 37 32 32Z"
+          fill="#3B5BFF"
+          stroke="#0B0B10"
+          stroke-width="4"
+        />
+        <rect x="33" y="34" width="54" height="28" rx="11" fill="#0B0B10" />
+        <path d="M44 48L50 44L44 40" stroke="#C8FF2E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="60" y1="50" x2="72" y2="50" stroke="#FF4FA3" stroke-width="3.5" stroke-linecap="round" />
+        <rect x="42" y="71" width="36" height="32" rx="12" fill="#C8FF2E" stroke="#0B0B10" stroke-width="4" />
+        <rect x="52" y="79" width="4.5" height="15" rx="1.5" fill="#0B0B10" />
+        <rect x="63.5" y="79" width="4.5" height="15" rx="1.5" fill="#0B0B10" />
+        <rect x="54" y="84.5" width="12" height="4" rx="1" fill="#0B0B10" />
+      </svg>
+    </div>
+
+    <!-- Preview Lightbox Modal -->
+    <div id="previewModal" class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle" hidden>
+      <div class="preview-shell">
+        <div class="preview-stage">
+          <div id="mockupFrame" class="mockup-frame mockup-frame--desktop">
+            <img id="previewImg" src="" alt="" />
+          </div>
+          <div class="mockup-toggle" role="group" aria-label="Preview device mockup">
+            <button type="button" class="pill is-active" data-mockup="desktop">Desktop</button>
+            <button type="button" class="pill" data-mockup="phone">Phone</button>
+          </div>
+        </div>
+
+        <div class="preview-info">
+          <div>
+            <button type="button" id="previewClose" class="preview-close" aria-label="Close preview">Close ✕</button>
+            <p id="previewCategory" class="section-eyebrow" style="margin-top:1.5rem;"></p>
+            <h2 id="previewTitle" class="preview-title"></h2>
+            <div class="spec-list" style="margin-top:1.5rem;">
+              <div><div class="spec-label">Resolution</div><div id="previewRes" class="spec-val"></div></div>
+              <div><div class="spec-label">File Size</div><div id="previewSize" class="spec-val"></div></div>
+              <div><div class="spec-label">Format</div><div id="previewDevice" class="spec-val"></div></div>
+              <div><div class="spec-label">Downloads</div><div id="previewDownloads" class="spec-val"></div></div>
+            </div>
+          </div>
+          <div class="preview-actions">
+            <button type="button" id="downloadBtn" class="btn-gold">Download Original</button>
+            <button type="button" id="shareBtn" class="btn-outline">Copy Share Link</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <span>© 2026 HackLab Wallpapers</span>
+      <a href="/admin">Admin</a>
+    </footer>
+
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>

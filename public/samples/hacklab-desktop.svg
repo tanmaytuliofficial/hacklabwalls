@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#1E1A12"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <g stroke="#C9A96A" stroke-opacity="0.22" stroke-width="1">
+    <line x1="200" y1="0" x2="200" y2="900"/><line x1="1400" y1="0" x2="1400" y2="900"/>
+    <line x1="0" y1="180" x2="1600" y2="180"/><line x1="0" y1="720" x2="1600" y2="720"/>
+  </g>
+  <rect x="640" y="250" width="90" height="400" rx="8" fill="#F5F0E6"/>
+  <rect x="870" y="250" width="90" height="400" rx="8" fill="#C9A96A"/>
+  <rect x="700" y="405" width="200" height="90" rx="6" fill="#F5F0E6"/>
+  <text x="800" y="795" text-anchor="middle" fill="#C9A96A" font-family="Georgia,serif" font-size="22" letter-spacing="10">HACKLAB · SAMPLE</text>
+</svg>
