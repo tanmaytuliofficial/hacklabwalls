@@ -14,17 +14,23 @@ export function initHeroAnimations() {
       .from('.hero-marquee-wrap', { y: 36, opacity: 0, duration: 0.6, ease: 'power3.out' }, '-=0.25');
   }
 
-  // Make stickers draggable
-  const stickers = document.querySelectorAll('[data-draggable]');
-  for (const el of stickers) {
+  // Make stickers + "fix it." + "steal these" freely draggable (preserving clicks if barely moved)
+  const draggables = document.querySelectorAll('[data-draggable]');
+  for (const el of draggables) {
     let dragging = false;
+    let moved = false;
     let startX = 0;
     let startY = 0;
     let offsetX = 0;
     let offsetY = 0;
+    let downX = 0;
+    let downY = 0;
 
     el.addEventListener('pointerdown', (e) => {
       dragging = true;
+      moved = false;
+      downX = e.clientX;
+      downY = e.clientY;
       startX = e.clientX - offsetX;
       startY = e.clientY - offsetY;
       el.setPointerCapture(e.pointerId);
@@ -32,9 +38,13 @@ export function initHeroAnimations() {
 
     el.addEventListener('pointermove', (e) => {
       if (!dragging) return;
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) {
+        moved = true;
+      }
       offsetX = e.clientX - startX;
       offsetY = e.clientY - startY;
-      el.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${offsetX > 0 ? 6 : -6}deg)`;
+      const tilt = offsetX > 0 ? 5 : -5;
+      el.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${tilt}deg)`;
     });
 
     const end = () => {
@@ -42,6 +52,14 @@ export function initHeroAnimations() {
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+
+    // Prevent link navigation if user actually dragged the button
+    el.addEventListener('click', (e) => {
+      if (moved) {
+        e.preventDefault();
+        moved = false;
+      }
+    });
   }
 }
 

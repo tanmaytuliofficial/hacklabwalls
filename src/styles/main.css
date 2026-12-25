@@ -226,6 +226,18 @@
 }
 
 /* Draggable Playful Stickers (positioned on outer margins, never colliding with text) */
+[data-draggable] {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  position: relative;
+  z-index: 15;
+}
+
+[data-draggable]:active {
+  cursor: grabbing;
+}
+
 .sticker {
   position: absolute;
   z-index: 12;
