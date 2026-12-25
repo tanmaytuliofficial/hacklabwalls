@@ -275,11 +275,35 @@
 }
 
 .sticker--three {
-  top: 220px;
+  top: 245px;
   left: 5.5vw;
   background: var(--white);
   color: #0b0b10;
   transform: rotate(6deg);
+}
+
+.sticker--four {
+  top: 265px;
+  right: 4.5vw;
+  background: var(--lime);
+  color: #0b0b10;
+  transform: rotate(-7deg);
+}
+
+.sticker--five {
+  top: 485px;
+  left: 5vw;
+  background: var(--blue);
+  color: var(--white);
+  transform: rotate(-8deg);
+}
+
+.sticker--six {
+  top: 500px;
+  right: 6vw;
+  background: var(--pink);
+  color: #0b0b10;
+  transform: rotate(9deg);
 }
 
 @media (max-width: 900px) {
