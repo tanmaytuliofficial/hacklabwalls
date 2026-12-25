@@ -137,8 +137,14 @@
       </section>
     </main>
 
-    <!-- Peeking HackLab Cloud Mascot -->
-    <div class="hero-mascot" title="HackLab Buddy!" aria-hidden="true">
+    <!-- Peeking HackLab Cloud Mascot (tap to burst into Buddy Finder!) -->
+    <button
+      id="buddyBtn"
+      type="button"
+      class="hero-mascot"
+      title="Tap Buddy to find your wallpaper!"
+      aria-label="Open Buddy wallpaper finder"
+    >
       <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="buddy-hl-pillar" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -199,6 +205,12 @@
           />
         </g>
       </svg>
+    </button>
+
+    <!-- Buddy Particle Burst Layer & Dialogue Box -->
+    <div id="buddyParticleLayer" class="buddy-particle-layer" aria-hidden="true"></div>
+    <div id="buddyOverlay" class="buddy-overlay" role="dialog" aria-modal="true" aria-label="Buddy wallpaper finder" hidden>
+      <div id="buddyDialog" class="buddy-dialog"></div>
     </div>
 
     <!-- Preview Lightbox Modal -->

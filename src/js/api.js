@@ -31,7 +31,9 @@ export async function getSignedPrivateUrl(path, expiresIn = 300) {
 
 export async function fetchPublishedWallpapers({
   category = 'All',
+  categories = [],
   device = 'all',
+  featuredOnly = false,
   sort = 'new',
   search = '',
 } = {}) {
@@ -44,8 +46,13 @@ export async function fetchPublishedWallpapers({
     .select('*')
     .eq('published', true);
 
-  if (category && category !== 'All') query = query.eq('category', category);
+  if (Array.isArray(categories) && categories.length > 0) {
+    query = query.in('category', categories);
+  } else if (category && category !== 'All') {
+    query = query.eq('category', category);
+  }
   if (device && device !== 'all') query = query.eq('device', device);
+  if (featuredOnly) query = query.eq('featured', true);
   if (search && search.trim()) {
     const safe = search.trim().replace(/[%_,]/g, '');
     if (safe) query = query.ilike('title', `%${safe}%`);

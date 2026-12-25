@@ -10,10 +10,13 @@ import {
   renderGalleryLoading,
 } from './gallery.js';
 import { initPreviewModal } from './preview.js';
+import { initBuddyFinder } from './buddy.js';
 
 const state = {
   category: 'All',
+  categories: [],
   device: 'all',
+  featuredOnly: false,
   sort: 'new',
   search: '',
   allItems: [],
@@ -42,18 +45,30 @@ function applyHeroFeatured(items) {
   bottomRow.innerHTML = makeCards([...doubled].reverse());
 }
 
+function filterItems(list, criteria) {
+  const q = (criteria.search || '').trim().toLowerCase();
+  const cats = Array.isArray(criteria.categories) ? criteria.categories : [];
+  return list
+    .filter((w) => {
+      if (cats.length > 0) {
+        if (!cats.includes(w.category)) return false;
+      } else if (criteria.category && criteria.category !== 'All' && w.category !== criteria.category) {
+        return false;
+      }
+      if (criteria.device && criteria.device !== 'all' && w.device !== criteria.device) return false;
+      if (criteria.featuredOnly && !w.featured) return false;
+      if (q && !w.title.toLowerCase().includes(q)) return false;
+      return true;
+    })
+    .sort((a, b) =>
+      criteria.sort === 'popular'
+        ? b.downloads - a.downloads
+        : new Date(b.created_at) - new Date(a.created_at)
+    );
+}
+
 function filterSamples() {
-  const q = state.search.trim().toLowerCase();
-  return SAMPLE_WALLPAPERS.filter((w) => {
-    if (state.category !== 'All' && w.category !== state.category) return false;
-    if (state.device !== 'all' && w.device !== state.device) return false;
-    if (q && !w.title.toLowerCase().includes(q)) return false;
-    return true;
-  }).sort((a, b) =>
-    state.sort === 'popular'
-      ? b.downloads - a.downloads
-      : new Date(b.created_at) - new Date(a.created_at)
-  );
+  return filterItems(SAMPLE_WALLPAPERS, state);
 }
 
 async function boot() {
@@ -74,7 +89,9 @@ async function boot() {
 
   const resetFilters = () => {
     state.category = 'All';
+    state.categories = [];
     state.device = 'all';
+    state.featuredOnly = false;
     state.sort = 'new';
     state.search = '';
     sortSelect.value = 'new';
@@ -86,6 +103,7 @@ async function boot() {
 
   const handleCategoryChange = (cat) => {
     state.category = cat;
+    state.categories = cat === 'All' ? [] : [cat];
     renderCategoryPills(state.category, handleCategoryChange);
     void loadGallery();
   };
@@ -94,7 +112,9 @@ async function boot() {
     renderGalleryLoading();
     const res = await fetchPublishedWallpapers({
       category: state.category,
+      categories: state.categories,
       device: state.device,
+      featuredOnly: state.featuredOnly,
       sort: state.sort,
       search: state.search,
     });
@@ -109,7 +129,14 @@ async function boot() {
       state.allItems = SAMPLE_WALLPAPERS;
       if (sampleNotice) sampleNotice.hidden = false;
       renderGalleryItems(filterSamples(), (w) => preview.open(w), resetFilters);
-    } else if (res.items.length === 0 && state.category === 'All' && state.device === 'all' && !state.search) {
+    } else if (
+      res.items.length === 0 &&
+      state.category === 'All' &&
+      state.categories.length === 0 &&
+      state.device === 'all' &&
+      !state.featuredOnly &&
+      !state.search
+    ) {
       // Supabase is connected, no real wallpapers uploaded yet -> show clearly marked samples
       state.usingSamples = true;
       state.allItems = SAMPLE_WALLPAPERS;
@@ -118,7 +145,13 @@ async function boot() {
     } else {
       state.usingSamples = false;
       if (sampleNotice) sampleNotice.hidden = true;
-      if (state.category === 'All' && state.device === 'all' && !state.search) {
+      if (
+        state.category === 'All' &&
+        state.categories.length === 0 &&
+        state.device === 'all' &&
+        !state.featuredOnly &&
+        !state.search
+      ) {
         state.allItems = res.items;
       }
       renderGalleryItems(res.items, (w) => preview.open(w), resetFilters);
@@ -128,6 +161,28 @@ async function boot() {
     renderCollections(state.allItems, handleCategoryChange);
     initCollectionsScroll();
   }
+
+  initBuddyFinder({
+    getState: () => state,
+    getMatchCount: (draft) => {
+      const source = state.usingSamples || !state.allItems.length ? SAMPLE_WALLPAPERS : state.allItems;
+      return filterItems(source, { ...draft, category: 'All' }).length;
+    },
+    onApply: (chosen) => {
+      state.device = chosen.device;
+      state.categories = chosen.categories;
+      state.category = chosen.categories.length === 1 ? chosen.categories[0] : 'All';
+      state.sort = chosen.sort;
+      state.featuredOnly = chosen.featuredOnly;
+      state.search = chosen.search;
+
+      sortSelect.value = state.sort;
+      searchInput.value = state.search;
+      for (const b of deviceBtns) b.classList.toggle('is-active', b.dataset.device === state.device);
+      renderCategoryPills(state.category, handleCategoryChange);
+      void loadGallery();
+    },
+  });
 
   renderCategoryPills(state.category, handleCategoryChange);
 
