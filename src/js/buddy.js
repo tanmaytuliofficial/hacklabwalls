@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { CATEGORIES } from './config.js';
 
 const PARTICLE_COLORS = ['#3B5BFF', '#C8FF2E', '#FF4FA3', '#FFFFFF', '#009EFF'];
-const PARTICLE_COUNT = 34;
+const PARTICLE_COUNT = 54;
 
 /**
  * Buddy Particle Burst → Assemble-into-Dialogue-Box Wallpaper Finder
@@ -40,17 +40,59 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
     const els = [];
     for (let i = 0; i < count; i++) {
       const p = document.createElement('span');
-      p.className = 'buddy-particle';
-      const size = 6 + Math.random() * 12;
+      const kind = i % 4; // 0: circle spark, 1: square chunk, 2: sharp shard, 3: tiny ember
+      p.className = `buddy-particle buddy-particle--${kind}`;
+      const size =
+        kind === 3 ? 4 + Math.random() * 5 :
+        kind === 2 ? 10 + Math.random() * 14 :
+        kind === 1 ? 7 + Math.random() * 10 :
+        6 + Math.random() * 11;
       const color = PARTICLE_COLORS[i % PARTICLE_COLORS.length];
       p.style.width = `${size}px`;
-      p.style.height = `${size}px`;
+      p.style.height = kind === 2 ? `${size * 0.42}px` : `${size}px`;
       p.style.background = color;
-      p.style.borderRadius = i % 3 === 0 ? '4px' : '999px';
+      p.style.boxShadow = `0 0 ${Math.round(size * 1.4)}px ${color}`;
       particleLayer.appendChild(p);
       els.push(p);
     }
     return els;
+  }
+
+  function spawnBlastFx(origin) {
+    const flash = document.createElement('span');
+    flash.className = 'buddy-blast-flash';
+    const ring1 = document.createElement('span');
+    ring1.className = 'buddy-shockwave';
+    const ring2 = document.createElement('span');
+    ring2.className = 'buddy-shockwave buddy-shockwave--lime';
+    particleLayer.appendChild(flash);
+    particleLayer.appendChild(ring1);
+    particleLayer.appendChild(ring2);
+
+    gsap.set([flash, ring1, ring2], {
+      x: origin.x,
+      y: origin.y,
+      xPercent: -50,
+      yPercent: -50,
+      scale: 0.1,
+      opacity: 1,
+    });
+
+    gsap.to(flash, { scale: 2.8, opacity: 0, duration: 0.26, ease: 'power3.out' });
+    gsap.to(ring1, { scale: 5.2, opacity: 0, duration: 0.48, ease: 'power3.out' });
+    gsap.to(ring2, { scale: 3.6, opacity: 0, duration: 0.38, delay: 0.04, ease: 'power3.out' });
+
+    // Micro screen shake for real impact punch
+    const stage = document.querySelector('main');
+    if (stage) {
+      gsap
+        .timeline()
+        .to(stage, { x: -7, y: 4, duration: 0.04, ease: 'power1.inOut' })
+        .to(stage, { x: 6, y: -5, duration: 0.04, ease: 'power1.inOut' })
+        .to(stage, { x: -4, y: 3, duration: 0.04, ease: 'power1.inOut' })
+        .to(stage, { x: 2, y: -2, duration: 0.04, ease: 'power1.inOut' })
+        .to(stage, { x: 0, y: 0, duration: 0.06, ease: 'power2.out' });
+    }
   }
 
   function renderDialog() {
@@ -286,19 +328,28 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
 
     // Measure final dialog box rectangle cleanly
     gsap.set(overlay, { opacity: 1 });
-    gsap.set(dialog, { opacity: 0, scale: 0.84, y: 18 });
+    gsap.set(dialog, { opacity: 0, scale: 0.86, y: 16 });
     const target = getRectCenter(dialog);
 
+    // Precompute radial blast vectors so it feels like a real explosion
+    const vectors = particles.map((_, i) => {
+      const angle = (i / particles.length) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const speed = 130 + Math.random() * 290;
+      const tx = Math.cos(angle) * speed;
+      const ty = Math.sin(angle) * speed - 65; // slight upward lift on detonation
+      return { angle, tx, ty };
+    });
+
     // Place all particles at Buddy's center
-    particles.forEach((p) => {
+    particles.forEach((p, i) => {
       gsap.set(p, {
         x: origin.x,
         y: origin.y,
         xPercent: -50,
         yPercent: -50,
-        scale: 0.4,
-        opacity: 1,
-        rotation: Math.random() * 180,
+        scale: 0.35,
+        opacity: 0,
+        rotation: (vectors[i].angle * 180) / Math.PI,
       });
     });
 
@@ -310,24 +361,36 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
       },
     });
 
-    // 1. Buddy squashes & pops
-    tl.to(buddyBtn, { scale: 1.28, duration: 0.1, ease: 'power2.out' })
-      .to(buddyBtn, { scale: 0.05, opacity: 0, duration: 0.16, ease: 'power2.in' }, '+=0.02')
-      // 2. Burst outward from Buddy
+    // 1. Buddy compresses & charges up right before detonating
+    tl.to(buddyBtn, { scaleX: 1.24, scaleY: 0.72, duration: 0.09, ease: 'power2.out' })
+      .to(buddyBtn, { scaleX: 0.82, scaleY: 1.32, duration: 0.07, ease: 'power2.in' })
+      .add(() => spawnBlastFx(origin))
+      .to(buddyBtn, { scale: 0, opacity: 0, duration: 0.05, ease: 'none' })
+      // 2. High-velocity radial explosion + sharp hang-time
+      .set(particles, { opacity: 1 })
       .to(
         particles,
         {
-          x: () => origin.x + (Math.random() - 0.5) * 320,
-          y: () => origin.y - Math.random() * 260 + (Math.random() - 0.5) * 100,
-          scale: () => 0.85 + Math.random() * 1.15,
-          rotation: () => (Math.random() - 0.5) * 540,
+          x: (i) => origin.x + vectors[i].tx,
+          y: (i) => origin.y + vectors[i].ty,
+          scale: () => 0.9 + Math.random() * 1.15,
+          rotation: (i) => (vectors[i].angle * 180) / Math.PI + (Math.random() - 0.5) * 420,
           duration: 0.34,
-          ease: 'power3.out',
-          stagger: { amount: 0.06, from: 'random' },
+          ease: 'power4.out',
         },
-        '-=0.14'
+        '<0.01'
       )
-      // 3. Particles fly & assemble along the dialogue box frame
+      // Brief gravity dip so shrapnel feels heavy & real before magnetic pull
+      .to(
+        particles,
+        {
+          y: '+=42',
+          duration: 0.14,
+          ease: 'power1.in',
+        },
+        '-=0.06'
+      )
+      // 3. Magnetic pull: all shards snap together along the dialogue box perimeter
       .to(
         particles,
         {
@@ -351,35 +414,35 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
             if (perim < 3) return r.bottom;
             return r.bottom - r.height * (perim - 3);
           },
-          scale: 0.65,
+          scale: 0.7,
           rotation: 0,
-          duration: 0.42,
+          duration: 0.38,
           ease: 'expo.inOut',
-          stagger: { amount: 0.07, from: 'random' },
+          stagger: { amount: 0.06, from: 'random' },
         },
-        '-=0.05'
+        '-=0.02'
       )
-      // 4. Dialogue box materializes as particles fuse into it
+      // 4. Dialogue box punches into existence with a crisp snap
       .to(
         dialog,
         {
           opacity: 1,
           scale: 1,
           y: 0,
-          duration: 0.32,
-          ease: 'back.out(1.6)',
+          duration: 0.28,
+          ease: 'back.out(1.9)',
         },
-        '-=0.22'
+        '-=0.18'
       )
       .to(
         particles,
         {
           opacity: 0,
           scale: 0,
-          duration: 0.2,
+          duration: 0.18,
           ease: 'power2.in',
         },
-        '-=0.18'
+        '-=0.16'
       );
   }
 
@@ -433,8 +496,9 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
       },
     });
 
-    // Dissolve dialog into particles flying back to Buddy
-    tl.to(dialog, { opacity: 0, scale: 0.82, duration: 0.2, ease: 'power2.in' })
+    // Dissolve dialog into particles with a small blast before flying back to Buddy
+    tl.add(() => spawnBlastFx(origin))
+      .to(dialog, { opacity: 0, scale: 0.8, duration: 0.16, ease: 'power2.in' })
       .to(
         particles,
         {
@@ -442,11 +506,11 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
           y: dest.y,
           scale: 0.45,
           rotation: () => (Math.random() - 0.5) * 360,
-          duration: 0.42,
+          duration: 0.4,
           ease: 'expo.inOut',
           stagger: { amount: 0.08, from: 'random' },
         },
-        '-=0.14'
+        '-=0.1'
       )
       .to(overlay, { opacity: 0, duration: 0.18 }, '-=0.2')
       .to(
@@ -457,7 +521,7 @@ export function initBuddyFinder({ getState, getMatchCount, onApply }) {
       .fromTo(
         buddyBtn,
         { opacity: 0, scale: 0.2 },
-        { opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(2.2)' },
+        { opacity: 1, scale: 1, scaleX: 1, scaleY: 1, duration: 0.34, ease: 'back.out(2.2)' },
         '-=0.16'
       );
   }

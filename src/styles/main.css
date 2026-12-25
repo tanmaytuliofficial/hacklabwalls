@@ -427,7 +427,55 @@
   top: 0;
   left: 0;
   will-change: transform, opacity;
-  box-shadow: 0 0 14px rgba(200, 255, 46, 0.5);
+}
+
+.buddy-particle--0 {
+  border-radius: 999px;
+}
+
+.buddy-particle--1 {
+  border-radius: 3px;
+}
+
+.buddy-particle--2 {
+  border-radius: 2px;
+  clip-path: polygon(0 50%, 100% 0, 88% 100%);
+}
+
+.buddy-particle--3 {
+  border-radius: 999px;
+  filter: brightness(1.3);
+}
+
+.buddy-blast-flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(200, 255, 46, 0.75) 35%, rgba(59, 91, 255, 0) 72%);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.buddy-shockwave {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  border: 4px solid var(--pink);
+  box-shadow: 0 0 22px rgba(255, 79, 163, 0.65);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.buddy-shockwave--lime {
+  border-color: var(--lime);
+  border-width: 3px;
+  box-shadow: 0 0 18px rgba(200, 255, 46, 0.65);
 }
 
 .buddy-overlay {
